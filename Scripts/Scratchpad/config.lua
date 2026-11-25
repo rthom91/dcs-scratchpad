@@ -27,6 +27,7 @@ return function(app)
 		S.config.hotkey = getOption("hotkey")
 		S.config.showUpdates = getOption("showUpdates")
 		S.config.flashKeys = getOption("flashKeys")
+		S.config.ignoreAirframeCoords = getOption("ignoreAirframeCoords")
 	end
 
 	local function persistableConfig()

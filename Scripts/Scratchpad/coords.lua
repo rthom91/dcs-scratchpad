@@ -123,7 +123,11 @@ local function formatCoord(format, isLat, d, opts)
 end
 
 
-local function formatsFor(ac)
+local function formatsFor(ac, app)
+	-- When the option is disabled (false), ignore units and show all types.
+	if app and app.state and app.state.config and app.state.config.ignoreAirframeCoords == false then
+		return DEFAULT
+	end
 	return aircraft[ac] or DEFAULT
 end
 
@@ -159,7 +163,7 @@ local function insertCoordinates(app)
 		mgrs = ""
 	end
 
-	local types = formatsFor(DCS.getPlayerUnitType() or "")
+	local types = formatsFor(DCS.getPlayerUnitType() or "", app)
 	local lines = {}
 
 	for _, spec in ipairs(types) do
