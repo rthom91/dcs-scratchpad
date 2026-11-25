@@ -4,12 +4,15 @@
 	Functions:
 		setup - misc cockpit setup after autostart
 		start - start sequence (throttle should be at max if bound to an axis)
+
+	Notes:
+		- Aircraft must be set to MGRS mode.
+		- Uses the MFD corresponding to the current seat.
 ]]
 
 wpseq({ enable = true, cur = 1, diff = 1 })
 
 local ft = {}
-
 ft.order = { 'start', 'setup' }
 
 -- =================

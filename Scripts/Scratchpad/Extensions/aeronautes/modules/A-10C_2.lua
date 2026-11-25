@@ -4,12 +4,16 @@
 	Functions:
 		start - cold-start cockpit items
 		setup - radios, HARS, Scorpion, lighting, misc
+
+	Notes:
+		- CDU must be on the Waypoint page before LatLon/wp load.
+		- # creates new WP at end of sequence; number edits existing if found.
+		- Optional name token supported.
 ]]
 
 wpseq({ cur = 3, diff = 1 })
 
 local ft = {}
-
 ft.order = { 'start', 'setup' }
 
 -- =================

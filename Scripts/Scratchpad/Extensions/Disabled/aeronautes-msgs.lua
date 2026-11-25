@@ -184,19 +184,19 @@ DCS.setUserCallbacks(handler)
 addButton(0, 0, 50, 30, 'chat', function(text)
 	TA = text
 	showbuf('chat')
-end)
+end, 'Show chat messages')
 
 addButton(50, 0, 50, 30, 'radio', function(text)
 	TA = text
 	showbuf('radio')
-end)
+end, 'Show radio messages')
 
-addButton(100, 0, 50, 30, 'trigger', function(text)
+addButton(100, 0, 62, 30, 'trigger', function(text)
 	TA = text
 	showbuf('trigger')
-end)
+end, 'Show trigger messages')
 
-addButton(150, 0, 50, 30, 'help', function(text)
+addButton(162, 0, 50, 30, 'help', function(text)
 	TA = text
 	if switchExtPage(Scratchdir .. Scratchpadfn) then
 		TA:setText('')
@@ -209,14 +209,14 @@ addButton(150, 0, 50, 30, 'help', function(text)
 		txt = string.sub(txt, buflen - (1024 * 1024))
 		TA:setText(txt)
 	end
-end)
+end, 'Show amsgs help')
 
-addButton(200, 0, 50, 30, 'reset', function(text)
+addButton(212, 0, 50, 30, 'reset', function(text)
 	hist.init()
 	if switchPage() == Scratchdir .. Scratchpadfn then
 		TA:setText('')
 	end
-end)
+end, 'Clear all message buffers')
 
 -- =================
 -- Legacy (unused)

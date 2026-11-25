@@ -4,12 +4,14 @@
 	Functions:
 		setup - post-start / autostart cockpit setup
 		night - reduce MFD and console brightness
+
+	Notes:
+		- Load order is reversed (last waypoint is entered first).
 ]]
 
 wpseq({ cur = 1, diff = 1 })
 
 local ft = {}
-
 ft.order = { 'setup', 'night' }
 
 -- =================

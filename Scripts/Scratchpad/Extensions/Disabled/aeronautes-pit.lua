@@ -5,11 +5,18 @@
 ]]
 
 helper = nil
-
 local version = 0.70
 
 local socket = require('socket')
 lfs = require('lfs')
+
+-- Shared coordinate formatter
+local okCoords, coordsMod = pcall(require, "Scratchpad.coords")
+if okCoords and type(coordsMod) == "table" and coordsMod.format then
+	formatCoord = coordsMod.format
+else
+	formatCoord = nil
+end
 
 -- =================
 -- Paths and constants
@@ -888,8 +895,11 @@ function coordsType(unit)
 end
 
 function formatCoordConv(format, isLat, d, opts)
-	local str = ''
-	str = convertformatCoords(formatCoord(format, isLat, d, opts))
+	if not formatCoord then
+		loglocal('formatCoordConv: formatCoord not available')
+		return ''
+	end
+	local str = convertformatCoords(formatCoord(format, isLat, d, opts))
 	loglocal('formatCoordConv: ' .. str)
 	return str
 end
@@ -1003,11 +1013,141 @@ function showCustom(TA)
 end
 
 -- =================
+-- Bulk waypoint loader (Draken35)
+-- =================
+
+local function trim(s)
+	return (s:gsub("^%s*(.-)%s*$", "%1"))
+end
+
+local function parseBulkLine(line)
+	line = trim(line):upper()
+	if line:sub(1, 2) ~= "@|" and line:sub(1, 2) ~= "@<" and line:sub(1, 2) ~= "@[" then
+		return nil
+	end
+	local kind = "WP"
+	local sep = "|"
+	if line:sub(1, 2) == "@<" then
+		kind = "SWP"
+		sep = ">"
+	elseif line:sub(1, 2) == "@[" then
+		kind = "DEL"
+		sep = "]"
+	end
+	local tokens = {}
+	local temp = ""
+	for i = 3, #line do
+		local c = line:sub(i, i)
+		if c ~= sep then
+			temp = temp .. c
+		end
+		if i == #line or c == sep then
+			if temp ~= "" then
+				tokens[#tokens + 1] = temp
+				temp = ""
+			end
+		end
+	end
+	return kind, tokens
+end
+
+-- Build a clean coordinate payload that wp() can consume.
+-- Prefers lat/lon/alt style tokens; falls back to joining everything after the first token.
+local function buildPayload(tokens)
+	if not tokens or #tokens == 0 then
+		return nil
+	end
+	-- Common forms:
+	--   @|#|N 41°39.650'|E 041°50.063'|2462|
+	--   @|5|N 41°39.650'|E 041°50.063'|2462|
+	--   @|N 41°39.650'|E 041°50.063'|2462|
+	local start = 1
+	-- Skip a leading marker (# or pure number) if present
+	if tokens[1] == "#" or tonumber(tokens[1]) then
+		start = 2
+	end
+	if start > #tokens then
+		return nil
+	end
+	-- Join remaining tokens with space (most wp() implementations accept space-separated)
+	local parts = {}
+	for i = start, #tokens do
+		parts[#parts + 1] = tokens[i]
+	end
+	return table.concat(parts, " ")
+end
+
+local function bulkLoad(text)
+	if not text or not text.getText then
+		loglocal("bulkload: no text")
+		return
+	end
+	local content = text:getText() or ""
+	if content == "" then
+		loglocal("bulkload: empty page")
+		return
+	end
+
+	local startWP = nil
+	local waypoints = {}
+	local deletes = {}
+
+	for line in content:gmatch("([^\n]*)\n?") do
+		local kind, tokens = parseBulkLine(line)
+		if kind == "SWP" and tokens and tokens[1] then
+			startWP = tokens[1]
+		elseif kind == "WP" and tokens and #tokens >= 2 then
+			waypoints[#waypoints + 1] = tokens
+		elseif kind == "DEL" and tokens and tokens[1] then
+			deletes[#deletes + 1] = tokens[1]
+		end
+	end
+
+	if startWP then
+		local num = tonumber(startWP:match("%d+"))
+		local route = startWP:match("%a+")
+		if num then
+			wpseq({ cur = num, diff = 1, route = route and ("." .. route) or "" })
+			loglocal("bulkload: start at " .. startWP)
+		end
+	end
+
+	if #deletes > 0 then
+		loglocal("bulkload: " .. #deletes .. " delete line(s) ignored (no aircraft delete sequence)")
+	end
+
+	if #waypoints == 0 then
+		loglocal("bulkload: no waypoint lines")
+		return
+	end
+
+	loglocal("bulkload: loading " .. #waypoints .. " points")
+	local loaded = 0
+	for i, tok in ipairs(waypoints) do
+		local payload = buildPayload(tok)
+		if payload and payload ~= "" then
+			loglocal("bulkload: [" .. i .. "/" .. #waypoints .. "] " .. payload, 2)
+			wp(payload)
+			loaded = loaded + 1
+		else
+			loglocal("bulkload: skipped bad line " .. i)
+		end
+	end
+
+	if loaded > 0 then
+		domacro.flag = true
+		loglocal("bulkload: queued " .. loaded .. " waypoint(s)")
+	else
+		loglocal("bulkload: nothing queued")
+	end
+end
+
+-- =================
 -- Button creation
 -- =================
 
 function createbuttons()
-	local numbutts = 14
+	local numbutts = 15
 	local numrow1 = 7
 	local numrow2 = 5
 	local rowh = 0
@@ -1034,6 +1174,8 @@ function createbuttons()
 	end
 
 	butts[1][5] = 'LatLon'
+	butts[1][7] = 'Enter coordinates into aircraft nav'
+	butts[1][3] = 60
 	butts[1][6] = function()
 		local str = getloc()
 		if not str then
@@ -1046,19 +1188,31 @@ function createbuttons()
 	end
 
 	butts[2][5] = 'Sel'
+	butts[2][3] = 40
+	butts[2][7] = 'Execute selected text as Lua or enter coordinate'
 	butts[2][6] = function(TA)
 		handleSelection(TA)
 	end
 
 	butts[3][5] = 'Buf'
+	butts[3][3] = 40
+	butts[3][7] = 'Execute entire page as Lua'
 	butts[3][6] = function(TA)
 		loadDTCBuffer(TA:getText())
 	end
 
+	butts[2][1] = 60
+	butts[3][1] = 100
+	butts[4][1] = 140
 	butts[4][5] = 'Cancel'
+	butts[4][7] = 'Stop current macro sequence'
+	butts[4][3] = 60
 	butts[4][6] = cancelmacro
+	butts[5][1] = 200
 
 	butts[5][5] = 'WP+'
+	butts[5][3] = 45
+	butts[5][7] = 'Increment waypoint number'
 	butts[5][6] = function()
 		if wps.cur then
 			wps.update(wps.cur + wps.diff)
@@ -1066,11 +1220,17 @@ function createbuttons()
 	end
 
 	butts[6][5] = 'WP'
+	butts[6][3] = 45
+	butts[6][1] = 245
+	butts[6][7] = 'Reset waypoint to default'
 	butts[6][6] = function()
 		wps.update(wps.default)
 	end
 
 	butts[7][5] = 'WP-'
+	butts[7][3] = 45
+	butts[7][1] = 290
+	butts[7][7] = 'Decrement waypoint number'
 	butts[7][6] = function()
 		if wps.cur then
 			wps.update(wps.cur - wps.diff)
@@ -1078,6 +1238,8 @@ function createbuttons()
 	end
 
 	butts[8][5] = 'wp'
+	butts[8][3] = 40
+	butts[8][7] = 'Insert wp() command at cursor'
 	butts[8][6] = function(TA)
 		local loc = getloc()
 		if loc then
@@ -1097,6 +1259,9 @@ function createbuttons()
 	end
 
 	butts[9][5] = 'log'
+	butts[9][3] = 40
+	butts[9][1] = 40
+	butts[9][7] = 'Show apit log'
 	butts[9][6] = function(TA)
 		if switchExtPage(Scratchdir .. Scratchpadfn) then
 			TA:setText('')
@@ -1112,6 +1277,8 @@ function createbuttons()
 	end
 
 	butts[10][5] = 'loglvl'
+	butts[10][1] = 80
+	butts[10][7] = 'Cycle log level 0-9'
 	butts[10][6] = function()
 		dbglvl = dbglvl + 1
 		if dbglvl > 9 then
@@ -1127,6 +1294,9 @@ function createbuttons()
 	end
 
 	butts[11][5] = 'dot'
+	butts[11][3] = 40
+	butts[11][1] = 130
+	butts[11][7] = 'Toggle crosshair dot'
 	butts[11][6] = function()
 		Dot.vis = not Dot.vis
 		if Dot.dlog then
@@ -1135,6 +1305,8 @@ function createbuttons()
 	end
 
 	butts[12][5] = 'help'
+	butts[12][1] = 170
+	butts[12][7] = 'Show apit help'
 	butts[12][6] = function(TA)
 		if switchExtPage(Scratchdir .. Scratchpadfn) then
 			TA:setText('')
@@ -1152,9 +1324,14 @@ function createbuttons()
 	end
 
 	butts[13][5] = 'mod'
+	butts[13][3] = 50
+	butts[13][7] = 'Show current module notes and code'
 	butts[13][6] = showCustom
 
 	butts[14][5] = 'modload'
+	butts[14][3] = 77
+	butts[14][1] = 50
+	butts[14][7] = 'Reload module and Globalcustom'
 	butts[14][6] = function()
 		loglocal('aeronautespit: reload click ' .. #LT)
 		assignCustom()
@@ -1162,10 +1339,19 @@ function createbuttons()
 		showCustom()
 	end
 
+	butts[15][5] = 'Load Wpts'
+	butts[15][1] = 127
+	butts[15][7] = 'Parse @| lines and enter waypoints'
+	butts[15][3] = 90
+	butts[15][6] = function(TA)
+		bulkLoad(TA)
+	end
 	rowh = rowh + butth
 	buttw = buttw + 20
+	local fnw = math.floor(buttw * 0.3)
 	for i = 1, buttfnlimit do
-		butts[numbutts + i] = { ((i - 1) * buttw), rowh, buttw, butth, tostring(i) }
+		butts[numbutts + i] = { ((i - 1) * fnw), rowh, fnw, butth, tostring(i) }
+		butts[numbutts + i][7] = 'Module function ' .. i
 		butts[numbutts + i][6] = function(T)
 			if buttfn[i] then
 				buttfn[i](getinput())
@@ -1177,7 +1363,8 @@ function createbuttons()
 	rowh = rowh + butth
 	local j = 0
 	for i = buttfnlimit + 1, buttfnamt do
-		butts[numbutts + i] = { (j * buttw), rowh, buttw, butth, tostring(i) }
+		butts[numbutts + i] = { (j * fnw), rowh, fnw, butth, tostring(i) }
+		butts[numbutts + i][7] = 'Globalcustom function ' .. (i - buttfnlimit)
 		j = j + 1
 		butts[numbutts + i][6] = function(T)
 			if buttfn[i] then
@@ -1188,7 +1375,7 @@ function createbuttons()
 	end
 
 	for _, j in pairs(butts) do
-		addButton(j[1], j[2], j[3], j[4], j[5], j[6])
+		addButton(j[1], j[2], j[3], j[4], j[5], j[6], j[7])
 	end
 
 	Dotcreate()

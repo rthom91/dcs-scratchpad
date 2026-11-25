@@ -8,12 +8,16 @@
 		night - night lighting
 		day - day lighting
 		route - cycle waypoint routes
+
+	Notes:
+		- UFC must be on Menu 1 before load.
+		- Route letters A/B/C/D supported via wpseq route=.
+		- Steerpoint 1A is read-only.
 ]]
 
 wpseq({ enable = true, cur = 1, diff = 1, route = '.B', menus = 'mlj' })
 
 local ft = {}
-
 ft.order = { 'start', 'mpd', 'A/Gload', 'night', 'day', 'route' }
 
 -- =================

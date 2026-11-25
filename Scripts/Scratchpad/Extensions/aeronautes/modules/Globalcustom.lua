@@ -32,7 +32,6 @@
 ]]
 
 local ft = {}
-
 ft.order = { 'presetwp', 'RTlist', 'RTload', 'RTshow', 'ammo', 'globalfile' }
 
 -- =================

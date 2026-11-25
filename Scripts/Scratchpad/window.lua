@@ -1366,6 +1366,9 @@ return function(app)
 				local button = Button.new(child.title)
 				button:setBounds(child.x, child.y, child.w, child.h)
 				button:setSkin(buttonSkin)
+				if child.tooltip and button.setTooltipText then
+					button:setTooltipText(child.tooltip)
+				end
 				-- Store base font size for later adjustment
 				local sk = button:getSkin()
 				if sk and sk.skinData and sk.skinData.states and sk.skinData.states.released and sk.skinData.states.released[1] and sk.skinData.states.released[1].text then

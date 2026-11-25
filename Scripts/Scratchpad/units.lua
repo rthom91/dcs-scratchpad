@@ -65,9 +65,8 @@ return {
 		{ format = "DDM", precision = 1, lonDegreesWidth = 3 },
 		{ format = "DDM", precision = 3, lonDegreesWidth = 3 },
 	},
-	["M-2000D"] = {
+	["Mirage-F1EE"] = {
 		{ format = "DDM", precision = 1, lonDegreesWidth = 3 },
-		{ format = "DDM", precision = 3, lonDegreesWidth = 3 },
 	},
 	-- Helicopters
 	["AH-64D_BLK_II"] = {
@@ -108,5 +107,17 @@ return {
 	["forward_observer"] = {
 		{ format = "DDM", lonDegreesWidth = 3 },
 		{ format = "MGRS" },
+	},
+	-- Community
+	["A-4E-C"] = {
+		{ format = "DDM", precision = 1 },
+	},
+	["M-2000D"] = {
+		{ format = "DDM", precision = 1, lonDegreesWidth = 3 },
+		{ format = "DDM", precision = 3, lonDegreesWidth = 3 },
+	},
+	["UH-60L"] = {
+		{ format = "DDM", precision = 2, lonDegreesWidth = 3 },
+		{ format = "MGRS", precision = 8 },
 	},
 }

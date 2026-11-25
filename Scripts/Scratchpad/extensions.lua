@@ -20,14 +20,15 @@ return function(app)
 
 			-- create extension env
 			local extEnv = {
-				addButton = function(x, y, w, h, title, onClick)
+				addButton = function(x, y, w, h, title, onClick, tooltip)
 					table.insert(children, {
 						x = x,
 						y = y,
 						w = w,
 						h = h,
 						title = title,
-						onClick = onClick
+						onClick = onClick,
+						tooltip = tooltip,
 					})
 				end,
 				addCoordinateListener = function(listener)

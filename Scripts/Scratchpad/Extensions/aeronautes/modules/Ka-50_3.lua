@@ -5,12 +5,16 @@
 		start - starts the helicopter
 		setup - cockpit config after autostart
 		night - set night lighting
+
+	Notes:
+		- WSS applies to Nav-Target points only.
+		- Load sequence is reset to 1 for Nav-Target each time.
+		- Bracket entry with MODE ENT (0.2) then MODE OPER (0.3).
 ]]
 
 wpseq({ enable = true, cur = 1, diff = 1, route = 't' })
 
 local ft = {}
-
 ft.order = { 'start', 'setup', 'night' }
 
 -- =================

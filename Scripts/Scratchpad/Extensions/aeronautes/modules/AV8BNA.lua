@@ -11,7 +11,6 @@
 wpseq({ enable = true, cur = 1, diff = 1 })
 
 local ft = {}
-
 ft.order = { 'start', 'setup', 'maptoggle', 'night' }
 
 -- =================

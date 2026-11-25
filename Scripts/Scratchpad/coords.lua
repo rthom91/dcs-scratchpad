@@ -203,11 +203,19 @@ local function insertCoordinates(app)
 	end
 end
 
-return function(app)
-	return {
-		format = formatCoord,
-		insert = function()
-			insertCoordinates(app)
-		end,
-	}
-end
+local mod = {
+	format = formatCoord,
+}
+
+setmetatable(mod, {
+	__call = function(_, app)
+		return {
+			format = formatCoord,
+			insert = function()
+				insertCoordinates(app)
+			end,
+		}
+	end,
+})
+
+return mod

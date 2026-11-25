@@ -11,7 +11,6 @@
 wpseq({ menus = 'r4', cur = -1, diff = 1 })
 
 local ft = {}
-
 ft.order = { 'start', 'setup', 'WIP-mfd', 'DEPREC-fence' }
 
 -- =================

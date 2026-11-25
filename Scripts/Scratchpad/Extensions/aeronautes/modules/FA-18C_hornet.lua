@@ -5,12 +5,15 @@
 		start - cold start (engines + systems). Set INS to IFA manually when aligned.
 		night - night lighting
 		stores - TOO mode on A/G pylons
+
+	Notes:
+		- Precise coordinates must be enabled before LatLon.
+		- Load starts from the currently selected waypoint.
 ]]
 
 wpseq({ cur = -1, diff = 1 })
 
 local ft = {}
-
 ft.bingo = 2000
 ft.order = { 'start', 'night', 'stores' }
 
