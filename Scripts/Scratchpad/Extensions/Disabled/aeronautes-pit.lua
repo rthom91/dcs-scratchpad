@@ -132,10 +132,10 @@ Spinr = {
 
 	rest = function(self)
 		self.idx = 1
-		if not unittype then
+		if not unittype or unittype == '' then
 			self.setPageNotice('NO UNIT')
 		else
-			self.setPageNotice(string.sub(unittype, 1, 8))
+			setModButton(unittype)
 		end
 	end,
 
@@ -372,6 +372,7 @@ local buttfnlimit = 8
 local buttfnamt = 16
 local buttw = 50
 local butth = 30
+local fullFnW = 0
 
 function assignCustom()
 	local function doCustom(infn)
@@ -466,12 +467,14 @@ function assignCustom()
 	end
 
 	for _, j in pairs(panel) do
-		if string.match(j.title, '^%d+$') then
-			j.button:setText(j.title)
-			j.button:setVisible(false)
-		end
-		if not panelbytitle[j.title] then
-			panelbytitle[j.title] = j
+		if type(j) == "table" and j.title and j.button then
+			if string.match(j.title, '^%d+$') then
+				j.button:setText(j.title)
+				j.button:setVisible(false)
+			end
+			if not panelbytitle[j.title] then
+				panelbytitle[j.title] = j
+			end
 		end
 	end
 
@@ -531,6 +534,70 @@ function assignCustom()
 		else
 			panelbytitle['LatLon'].button:setVisible(false)
 		end
+	end
+
+	if unittype and unittype ~= '' then
+		setModButton(unittype)
+		scaleFnButtons(fullFnW)
+	end
+end
+
+function scaleFnButtons(fullW)
+	if not fullW or fullW <= 0 then
+		return
+	end
+	local function layoutRow(startIdx, count, y)
+		local x = 0
+		for i = 0, count - 1 do
+			local idx = startIdx + i
+			local entry = panelbytitle[tostring(idx)]
+			if entry and entry.button and buttfn[idx] then
+				entry.x = x
+				entry.w = fullW
+				entry.button:setBounds(x, y or entry.y or 0, fullW, entry.h or butth)
+				x = x + fullW
+			end
+		end
+		return x
+	end
+
+	local row1 = layoutRow(1, buttfnlimit)
+	local row2 = layoutRow(buttfnlimit + 1, buttfnamt - buttfnlimit)
+
+	return math.max(row1, row2)
+end
+
+function setModButton(text)
+	local entry = panelbytitle and panelbytitle['mod']
+	if not entry or not entry.button then
+		return
+	end
+	local name = tostring(text or "")
+	entry.button:setText(name)
+	local w = #name * 8 + 14
+	if w < 50 then
+		w = 50
+	end
+	if w > 140 then
+		w = 140
+	end
+	local x = entry.x or 0
+	local y = entry.y or 0
+	local h = entry.h or butth
+	entry.w = w
+	entry.button:setBounds(x, y, w, h)
+
+	local modload = panelbytitle['modload']
+	if modload and modload.button then
+		local mx = x + w
+		modload.x = mx
+		modload.button:setBounds(mx, modload.y or y, modload.w or 77, modload.h or h)
+	end
+	local loadw = panelbytitle['Load Wpts']
+	if loadw and loadw.button then
+		local lx = (modload and modload.x or x + w) + (modload and modload.w or 77)
+		loadw.x = lx
+		loadw.button:setBounds(lx, loadw.y or y, loadw.w or 90, loadw.h or h)
 	end
 end
 
@@ -697,7 +764,7 @@ function uploadinit()
 	wps = copytable(wpsdefaults)
 	assignCustom()
 	if panelbytitle and panelbytitle['mod'] then
-		panelbytitle['mod'].button:setText(string.sub(unittype, 1, 8))
+		setModButton(unittype)
 	end
 
 	if LT[unittype].updatewp then
@@ -1348,6 +1415,7 @@ function createbuttons()
 	end
 	rowh = rowh + butth
 	buttw = buttw + 20
+	fullFnW = buttw
 	local fnw = math.floor(buttw * 0.3)
 	for i = 1, buttfnlimit do
 		butts[numbutts + i] = { ((i - 1) * fnw), rowh, fnw, butth, tostring(i) }
@@ -1376,6 +1444,11 @@ function createbuttons()
 
 	for _, j in pairs(butts) do
 		addButton(j[1], j[2], j[3], j[4], j[5], j[6], j[7])
+	end
+
+	-- Panel must be wide enough for the scaled-up function buttons.
+	if panel then
+		panel._minW = fullFnW * buttfnlimit
 	end
 
 	Dotcreate()

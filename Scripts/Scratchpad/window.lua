@@ -1356,32 +1356,37 @@ return function(app)
 			local panelWidth = 0
 			local panelHeight = 0
 			for idx, child in pairs(container.children) do
-				if child.x + child.w > panelWidth then
-					panelWidth = child.x + child.w
-				end
-				if child.y + child.h > panelHeight then
-					panelHeight = child.y + child.h
-				end
+				if type(child) == "table" and child.x and child.w then
+					if child.x + child.w > panelWidth then
+						panelWidth = child.x + child.w
+					end
+					if child.y and child.h and child.y + child.h > panelHeight then
+						panelHeight = child.y + child.h
+					end
 
-				local button = Button.new(child.title)
-				button:setBounds(child.x, child.y, child.w, child.h)
-				button:setSkin(buttonSkin)
-				if child.tooltip and button.setTooltipText then
-					button:setTooltipText(child.tooltip)
+					local button = Button.new(child.title)
+					button:setBounds(child.x, child.y, child.w, child.h)
+					button:setSkin(buttonSkin)
+					if child.tooltip and button.setTooltipText then
+						button:setTooltipText(child.tooltip)
+					end
+					-- Store base font size for later adjustment
+					local sk = button:getSkin()
+					if sk and sk.skinData and sk.skinData.states and sk.skinData.states.released and sk.skinData.states.released[1] and sk.skinData.states.released[1].text then
+						child._baseFontSize = sk.skinData.states.released[1].text.fontSize or 14
+					else
+						child._baseFontSize = 14
+					end
+					-- Needs to be mouse up for the refocus of the textarea to work
+					button:addMouseUpCallback(function(self)
+						child.onClick(app.text.Text.new())
+					end)
+					container.children[idx].button = button
+					panel:insertWidget(button)
 				end
-				-- Store base font size for later adjustment
-				local sk = button:getSkin()
-				if sk and sk.skinData and sk.skinData.states and sk.skinData.states.released and sk.skinData.states.released[1] and sk.skinData.states.released[1].text then
-					child._baseFontSize = sk.skinData.states.released[1].text.fontSize or 14
-				else
-					child._baseFontSize = 14
-				end
-				-- Needs to be mouse up for the refocus of the textarea to work
-				button:addMouseUpCallback(function(self)
-					child.onClick(app.text.Text.new())
-				end)
-				container.children[idx].button = button
-				panel:insertWidget(button)
+			end
+			if container.children._minW and container.children._minW > panelWidth then
+				panelWidth = container.children._minW
 			end
 			panel._layoutW = panelWidth
 			panel._layoutH = panelHeight
