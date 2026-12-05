@@ -957,43 +957,14 @@ return function(app)
 
 		local function keypadKey(k)
 			local digit = k:match("^%[(%d)%]$")
-				or k:match("kp[_%s%-]?(%d)")
-				or k:match("numpad[_%s%-]?(%d)")
-				or k:match("num[_%s%-]?(%d)")
-				or k:match("keypad[_%s%-]?(%d)")
 			if digit then
 				return digit
 			end
-			if k == "[.]" or k == "kp_decimal" or k == "kp_period" or k == "kp_dot" or k == "numpad." or k == "numpad_decimal" or k == "num." then
-				return "."
-			end
-			if k == "[+]" or k == "kp_add" or k == "kp_plus" or k == "numpad+" or k == "numpad_add" or k == "num+" then
-				return "+"
-			end
-			if k == "[*]" or k == "kp_multiply" or k == "kp_mul" or k == "kp_asterisk" or k == "numpad*" or k == "numpad_multiply" or k == "num*" then
-				return "*"
-			end
-			if k == "[/]" or k == "kp_divide" or k == "kp_div" or k == "kp_slash" or k == "numpad/" or k == "numpad_divide" or k == "num/" then
-				return "/"
-			end
-			if k == "[-]" or k == "kp_subtract" or k == "kp_minus" or k == "numpad-" or k == "numpad_subtract" or k == "num-" then
-				return "-"
-			end
-			local compactEnter = k:gsub("[%s_%-%[%]]", "")
-			local looksKeypad = k:find("kp", 1, true) or k:find("numpad", 1, true)
-				or k:find("keypad", 1, true) or k:sub(1, 1) == "["
-			if k == "[enter]" or k == "[return]" or k == "kp_enter" or k == "kp enter"
-				or k == "numpad enter" or k == "numpad_enter" or k == "kp_return"
-				or k == "numenter" or k == "num enter"
-				or compactEnter == "kpenter" or compactEnter == "numpadenter"
-				or compactEnter == "keypadenter" or compactEnter == "numenter"
-				or (looksKeypad and (compactEnter:find("enter", 1, true) or compactEnter:find("return", 1, true))) then
-				return "↩"
-			end
-			local compact = k:gsub("[%s_%-]", "")
-			if compact == "numlock" or compact == "numlk" then
-				return nil
-			end
+			if k == "[.]" then return "." end
+			if k == "[+]" then return "+" end
+			if k == "[*]" then return "*" end
+			if k == "[/]" then return "/" end
+			if k == "[-]" then return "-" end
 			return nil
 		end
 
@@ -1028,26 +999,6 @@ return function(app)
 			end
 			-- Physical numpad keys flash the virtual numpad, not the main row.
 			local kpDigit = keypadKey(k)
-			local compact = k:gsub("[%s_%-%[%]]", "")
-			local isEnterName = compact == "enter" or compact == "return"
-				or compact:find("enter", 1, true) or compact:find("return", 1, true)
-			local looksKeypad = k:find("kp", 1, true) or k:find("numpad", 1, true)
-				or k:find("keypad", 1, true) or k:find("num", 1, true)
-				or (k:sub(1, 1) == "[" and k ~= "[" and k ~= "]")
-
-			-- Keypad enter
-			if kpDigit == "↩" then
-				local kpBtn = S.keypadEnterBtn
-				if not kpBtn and S.keypadKeyMap then
-					kpBtn = S.keypadKeyMap["↩"] or S.keypadKeyMap["enter"]
-				end
-				if kpBtn then
-					flashQwertyButton(kpBtn)
-				end
-				return
-			end
-
-			-- Specific keypad key (digit, operator, decimal)
 			if kpDigit and S.keypadKeyMap then
 				local btn = S.keypadKeyMap[kpDigit] or S.keypadKeyMap[string.lower(kpDigit)]
 				if btn then
@@ -1056,12 +1007,8 @@ return function(app)
 				end
 			end
 
-			-- Main enter (also flash keypad enter if present)
-			if isEnterName then
-				local kpBtn = S.keypadEnterBtn
-				if not kpBtn and S.keypadKeyMap then
-					kpBtn = S.keypadKeyMap["↩"] or S.keypadKeyMap["enter"]
-				end
+			if k == "enter" or k == "return" then
+				local kpBtn = S.keypadEnterBtn or (S.keypadKeyMap and (S.keypadKeyMap["↩"] or S.keypadKeyMap["enter"]))
 				if kpBtn then
 					flashQwertyButton(kpBtn)
 				end
@@ -1069,11 +1016,6 @@ return function(app)
 				if mainEnter then
 					flashQwertyButton(mainEnter)
 				end
-				return
-			end
-
-			-- Don't fall through for unrecognized keypad keys
-			if looksKeypad then
 				return
 			end
 			if k == "space" then
