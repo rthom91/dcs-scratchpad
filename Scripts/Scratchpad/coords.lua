@@ -10,9 +10,9 @@ local DEFAULT = {
 	{ format = "MGRS" },
 }
 
-local function roundTo(value, places)
+local function truncateTo(value, places)
 	local factor = 10 ^ places
-	return math.floor(value * factor + 0.5) / factor
+	return math.floor(value * factor) / factor
 end
 
 local function splitHemisphere(d, isLat)
@@ -71,7 +71,7 @@ local function formatCoord(format, isLat, d, opts)
 	if fmt == "DMS" then
 		m = math.floor(m)
 		local s = absD * 3600 - g * 3600 - m * 60
-		s = roundTo(s, precision)
+		s = truncateTo(s, precision)
 
 		if s >= 60 - 1e-9 then
 			s = 0
@@ -95,7 +95,7 @@ local function formatCoord(format, isLat, d, opts)
 		)
 
 	elseif fmt == "DDM" then
-		m = roundTo(m, precision)
+		m = truncateTo(m, precision)
 		if m >= 60 - 1e-9 then
 			m = 0
 			if useNegative and (hemi == "S" or hemi == "W") then
