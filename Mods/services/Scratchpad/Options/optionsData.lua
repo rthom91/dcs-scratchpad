@@ -5,5 +5,4 @@ cdata = {
 	SCRATCHPAD_FLASHKEYS = _("Flash keys while typing"),
 	SCRATCHPAD_IGNOREAIRFRAME = _("Ignore airframe coordinates"),
 	SCRATCHPAD_FONTSIZE = _("Font size (10-20px)"),
-	SCRATCHPAD_HOTKEY = _("Show / Hide"),
 }

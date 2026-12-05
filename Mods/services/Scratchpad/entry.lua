@@ -1,7 +1,7 @@
 declare_plugin("Scratchpad",
 {
 	dirName = current_mod_path,
-	developerName = _("rkusa"),
+	developerName = _("rkusa / Tailhook"),
 	developerLink = _("https://github.com/rkusa/dcs-scratchpad"),
 	displayName = _("Scratchpad"),
 	state = "installed",
@@ -15,6 +15,9 @@ declare_plugin("Scratchpad",
 			icon = current_mod_path.."/Options/icon.png",
 			allow_in_simulation = true;
 		},
+	},
+	InputProfiles = {
+		["Scratchpad"] = current_mod_path .. '/Input/',
 	},
 })
 

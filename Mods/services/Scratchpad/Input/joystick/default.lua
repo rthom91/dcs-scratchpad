@@ -1,0 +1,4 @@
+return {
+	keyCommands = {},
+	axisCommands = {}
+}

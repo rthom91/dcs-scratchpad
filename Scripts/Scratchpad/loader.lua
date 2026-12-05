@@ -75,13 +75,12 @@ local function loadScratchpad()
 	local lastTick = 0
 	local TICK_INTERVAL = 1
 
-	function handler.onSimulationFrame()
+	local function ensureWindow()
 		if app.state.config == nil then
 			app.config.load()
 			app.pages.load()
 			app.extensions.load()
 		end
-
 		if not app.state.window and not app.state.windowCreateFailed then
 			app.log("Creating Scratchpad window.")
 			local ok, err = pcall(app.window.create)
@@ -91,12 +90,20 @@ local function loadScratchpad()
 					.. tostring(app.state.windowCreateAttempts) .. "/3): " .. tostring(err))
 				if app.state.windowCreateAttempts >= 3 then
 					app.state.windowCreateFailed = true
-					net.log("[Scratchpad] Giving up window create. Check Scripts\\Scratchpad\\Dialogs\\*.dlg")
 				end
 			elseif not app.state.window then
 				app.state.windowCreateFailed = true
-				net.log("[Scratchpad] Window creation failed.")
 			end
+		end
+	end
+
+	function handler.onShowMainInterface()
+		ensureWindow()
+	end
+
+	function handler.onSimulationFrame()
+		if not app.state.window and not app.state.windowCreateFailed then
+			ensureWindow()
 		end
 
 		local now = os.time()
@@ -108,12 +115,17 @@ local function loadScratchpad()
 			if updater and updater.tick then
 				updater:tick(now)
 			end
-			if app.state.window and not app.state.isHidden then
-				if app.window.updateSaveButton then
-					app.window.updateSaveButton(true)
+			if app.state.window then
+				if app.state.refreshBind then
+					app.state.refreshBind()
 				end
-				if app.window.flushSizeSave then
-					app.window.flushSizeSave()
+				if not app.state.isHidden then
+					if app.window.updateSaveButton then
+						app.window.updateSaveButton(true)
+					end
+					if app.window.flushSizeSave then
+						app.window.flushSizeSave()
+					end
 				end
 			end
 		end

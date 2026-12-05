@@ -110,7 +110,7 @@ dialog = {
 					},
 					["type"] = "CheckBox",
 				},
-				["ignoreAirframeCheckbox"] = {
+				["ignoreAirframeCoordsCheckbox"] = {
 					["params"] = {
 						["bounds"] = {
 							["h"] = 20,
@@ -182,49 +182,6 @@ dialog = {
 						},
 					},
 					["type"] = "HorzSlider",
-				},
-				["hotkeyLabel"] = {
-					["params"] = {
-						["bounds"] = {
-							["h"] = 20,
-							["w"] = 120,
-							["x"] = 60,
-							["y"] = 220,
-						},
-						["enabled"] = true,
-						["text"] = "$SCRATCHPAD_HOTKEY",
-						["tooltip"] = "",
-						["visible"] = true,
-						["zindex"] = 0,
-					},
-					["skin"] = {
-						["params"] = {
-							["name"] = "staticOptionsCaptionSkin",
-						},
-					},
-					["type"] = "Static",
-				},
-				["hotkeyComboList"] = {
-					["params"] = {
-						["bounds"] = {
-							["h"] = 25,
-							["w"] = 120,
-							["x"] = 190,
-							["y"] = 220,
-						},
-						["enabled"] = true,
-						["tabOrder"] = 0,
-						["text"] = "",
-						["tooltip"] = "",
-						["visible"] = true,
-						["zindex"] = 0,
-					},
-					["skin"] = {
-						["params"] = {
-							["name"] = "comboListSkin_options",
-						},
-					},
-					["type"] = "ComboList",
 				},
 			},
 			["params"] = {

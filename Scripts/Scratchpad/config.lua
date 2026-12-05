@@ -24,7 +24,6 @@ return function(app)
 		end
 
 		S.config.fontSize = getOption("fontSize")
-		S.config.hotkey = getOption("hotkey")
 		S.config.showUpdates = getOption("showUpdates")
 		S.config.flashKeys = getOption("flashKeys")
 		S.config.ignoreAirframeCoords = getOption("ignoreAirframeCoords")
@@ -33,7 +32,7 @@ return function(app)
 	local function persistableConfig()
 		local out = {}
 		for k, v in pairs(S.config or {}) do
-			if k ~= "fontSize" and k ~= "hotkey" then
+			if k ~= "fontSize" then
 				out[k] = v
 			end
 		end
@@ -97,7 +96,6 @@ return function(app)
 	end
 
 	local lastFontSize = nil
-	local lastHotkey = nil
 
 	local function refreshOptions()
 		if not S.config then
@@ -105,20 +103,12 @@ return function(app)
 		end
 
 		local prevFont = S.config.fontSize
-		local prevHotkey = S.config.hotkey
 		applyOptionsToConfig()
 
 		if S.config.fontSize ~= prevFont or lastFontSize ~= S.config.fontSize then
 			lastFontSize = S.config.fontSize
 			if app.window and app.window.applyFontSize then
 				app.window.applyFontSize()
-			end
-		end
-
-		if S.config.hotkey ~= prevHotkey or lastHotkey ~= S.config.hotkey then
-			lastHotkey = S.config.hotkey
-			if app.window and app.window.rebindHotkey then
-				app.window.rebindHotkey()
 			end
 		end
 	end
@@ -128,14 +118,6 @@ return function(app)
 			return
 		end
 		setOption("fontSize", value)
-		refreshOptions()
-	end
-
-	local function setHotkey(value)
-		if type(value) ~= "string" or value == "" then
-			return
-		end
-		setOption("hotkey", value)
 		refreshOptions()
 	end
 
@@ -149,10 +131,6 @@ return function(app)
 			return S.config and S.config.fontSize
 		end,
 		setFontSize = setFontSize,
-		getHotkey = function()
-			return S.config and S.config.hotkey
-		end,
-		setHotkey = setHotkey,
 		getShowUpdates = function()
 			return S.config and S.config.showUpdates
 		end,
