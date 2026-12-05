@@ -122,10 +122,9 @@ local function formatCoord(format, isLat, d, opts)
 	end
 end
 
-
 local function formatsFor(ac, app)
-	-- When the option is disabled (false), ignore units and show all types.
-	if app and app.state and app.state.config and app.state.config.ignoreAirframeCoords == false then
+	-- When the option is enabled, ignore units and show all types.
+	if app and app.state and app.state.config and app.state.config.ignoreAirframeCoords then
 		return DEFAULT
 	end
 	return aircraft[ac] or DEFAULT
