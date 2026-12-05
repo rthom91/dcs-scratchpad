@@ -1644,7 +1644,7 @@ return function(app)
 			nextButton:setVisible(true)
 		end
 
-		require("hotkeys")(app, {
+		require("Scratchpad.hotkeys")(app, {
 			show = show,
 			hide = hide,
 			clearPage = clearPage,
