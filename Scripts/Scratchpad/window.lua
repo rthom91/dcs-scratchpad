@@ -1076,6 +1076,18 @@ return function(app)
 			if looksKeypad then
 				return
 			end
+			if k == "space" then
+				local kpSpace = S.keypadKeyMap and (S.keypadKeyMap["␣"] or S.keypadKeyMap["space"])
+				if kpSpace then
+					flashQwertyButton(kpSpace)
+				end
+			end
+			if k == "backspace" then
+				local kpBs = S.keypadKeyMap and S.keypadKeyMap["⌫"]
+				if kpBs then
+					flashQwertyButton(kpBs)
+				end
+			end
 			local map = S.qwertyKeyMap
 			if not map then
 				return
