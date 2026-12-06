@@ -1,3 +1,6 @@
+-- The purpose of this file is to only display formats based on what the unit supports.
+-- Mirage 2000: The PCN screen only displays DD°MM.m', but the computer accepts and stores DD°MM.mmm'.
+
 return {
 	-- Aircraft
 	["A-10C"] = {
