@@ -1140,31 +1140,55 @@ return function(app)
 			-- help callback attached later after helpBox is created
 		end
 
-		local helpLines = {
-			"Help",
-			"",
-			"Pages",
-			"  ← / →    next / previous page",
-			"  P+       add page",
-			"  P-        delete page",
-			"  CLR     clear current page",
-			"  Save    save current page",
-			"",
-			"Tools",
-			"  Box      enable/disable coordinate crosshair",
-			"  +L/L     insert coordinates from F10 map",
-			"  +Brief  insert current mission briefing",
-			"  NL       toggle numlock",
-			"  ABC     show/hide keyboard",
-			"  123     show/hide keypad",
-			"  Ext      show/hide extension buttons",
-			"",
+		local helpSections = {
+			{
+				title = "Pages",
+				items = {
+					{ key = "← / →", desc = "next / previous page" },
+					{ key = "P+", desc = "add page" },
+					{ key = "P-", desc = "delete page" },
+					{ key = "CLR", desc = "clear current page" },
+					{ key = "Save", desc = "save current page" },
+				},
+			},
+			{
+				title = "Tools",
+				items = {
+					{ key = "Box", desc = "enable/disable coordinate crosshair" },
+					{ key = "+L/L", desc = "insert coordinates from F10 map" },
+					{ key = "+Brief", desc = "insert current mission briefing" },
+					{ key = "NL", desc = "toggle numlock" },
+					{ key = "ABC", desc = "show/hide keyboard" },
+					{ key = "123", desc = "show/hide keypad" },
+					{ key = "Ext", desc = "show/hide extension buttons" },
+				},
+			},
 		}
 		local Static = require("Static")
 		local Window = require("Window")
 		local helpRowH = 16
-		local helpW = 320
-		local helpH = #helpLines * helpRowH + 8
+		local helpPad = 8
+		local helpGap = 10
+		local keyCharW = 8
+		local maxKeyLen = 0
+		local rowCount = 0
+		for _, sec in ipairs(helpSections) do
+			rowCount = rowCount + 1 -- section title
+			rowCount = rowCount + 1 -- blank under title
+			for _, item in ipairs(sec.items) do
+				if #item.key > maxKeyLen then
+					maxKeyLen = #item.key
+				end
+				rowCount = rowCount + 1
+			end
+			rowCount = rowCount + 1 -- blank after section
+		end
+		local keyColW = maxKeyLen * keyCharW + 4
+		local keyShift = math.floor(keyColW * 0.10 + 0.5)
+		local descColW = 220
+		local descShift = math.floor(descColW * 0.10 + 0.5)
+		local helpW = helpPad * 2 + keyShift + keyColW + helpGap + descColW - descShift
+		local helpH = rowCount * helpRowH + helpPad * 2
 		local helpWin = Window.new(0, 0, helpW, helpH, "")
 		pcall(function()
 			helpWin:setText("")
@@ -1196,10 +1220,25 @@ return function(app)
 				helpWin:setSkin(sk)
 			end
 		end)
-		for i, line in ipairs(helpLines) do
-			local st = Static.new(line)
-			st:setBounds(6, 4 + (i - 1) * helpRowH, helpW - 12, helpRowH)
+
+		local function addLabel(text, x, y, w, bold)
+			local st = Static.new(text)
+			st:setBounds(x, y, w, helpRowH)
 			helpWin:insertWidget(st)
+			return st
+		end
+
+		local y = helpPad
+		for _, sec in ipairs(helpSections) do
+			addLabel(sec.title, helpPad, y, helpW - helpPad * 2)
+			y = y + helpRowH
+			y = y + helpRowH -- blank under title
+			for _, item in ipairs(sec.items) do
+				addLabel(item.key, helpPad + keyShift, y, keyColW)
+				addLabel(item.desc, helpPad + keyShift + keyColW + helpGap - descShift, y, descColW)
+				y = y + helpRowH
+			end
+			y = y + helpRowH
 		end
 		helpWin:setVisible(false)
 		S.helpBox = helpWin
