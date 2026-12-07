@@ -129,13 +129,33 @@ dialog = {
 			},
 			["type"] = "Button",
 		},
-		["HelpButton"] = {
+		["ReloadPagesButton"] = {
 			["params"] = {
 				["bounds"] = {
 					["h"] = 28,
 					["w"] = 32,
 					["x"] = 2,
 					["y"] = 132,
+				},
+				["enabled"] = true,
+				["text"] = "↻",
+				["tooltip"] = "Reload pages",
+				["visible"] = true,
+			},
+			["skin"] = {
+				["params"] = {
+					["name"] = "buttonSkinAwacs",
+				},
+			},
+			["type"] = "Button",
+		},
+		["HelpButton"] = {
+			["params"] = {
+				["bounds"] = {
+					["h"] = 28,
+					["w"] = 32,
+					["x"] = 2,
+					["y"] = 164,
 				},
 				["enabled"] = true,
 				["text"] = "?",

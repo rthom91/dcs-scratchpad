@@ -453,6 +453,25 @@ return function(app)
 		loadPage(S.pages[idx])
 	end
 
+	local function reloadPages()
+		local keep = S.currentPage
+		if S.textarea and keep then
+			savePage(keep, S.textarea:getText(), true)
+		end
+		loadPages()
+		if keep then
+			for _, page in ipairs(S.pages) do
+				if page.path == keep then
+					loadPage(page)
+					return
+				end
+			end
+		end
+		if S.pagesCount > 0 then
+			loadPage(S.pages[1])
+		end
+	end
+
 	return {
 		load = loadPages,
 		loadPage = loadPage,
@@ -463,5 +482,6 @@ return function(app)
 		switchExt = switchExt,
 		add = addPage,
 		delete = deletePage,
+		reload = reloadPages,
 	}
 end

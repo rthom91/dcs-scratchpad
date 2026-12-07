@@ -129,7 +129,7 @@ return function(app)
 
 	local EDGE_PX = 8
 	local MIN_W = 450
-	local MIN_H = 180 -- Text area + toolbar
+	local MIN_H = 240 -- Text area + toolbar
 	local TITLE_H = 20
 	local MIN_TEXT_H = 180 -- Text area
 

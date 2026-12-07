@@ -65,6 +65,7 @@ return function(app)
 			{ widget = "PageNextButton", field = "nextButton" },
 			{ widget = "AddPageButton", field = "addPageBtn" },
 			{ widget = "DeletePageButton", field = "deletePageBtn" },
+			{ widget = "ReloadPagesButton", field = "reloadPagesBtn" },
 			{ widget = "HelpButton", field = "helpBtn" },
 		}
 		for _, item in ipairs(map) do
@@ -94,7 +95,8 @@ return function(app)
 			{ btn = S.prevButton, slot = 1 },
 			{ btn = S.addPageBtn, slot = 2 },
 			{ btn = S.deletePageBtn, slot = 3 },
-			{ btn = S.helpBtn, slot = 4 },
+			{ btn = S.reloadPagesBtn, slot = 4 },
+			{ btn = S.helpBtn, slot = 5 },
 		}
 		for _, item in ipairs(buttons) do
 			if item.btn then
@@ -121,6 +123,7 @@ return function(app)
 					{ key = "← / →", desc = "next / previous page" },
 					{ key = "P+", desc = "add page" },
 					{ key = "P-", desc = "delete page" },
+					{ key = "↻", desc = "reload pages from directory" },
 					{ key = "CLR", desc = "clear current page" },
 					{ key = "Save", desc = "save current page" },
 				},
@@ -220,6 +223,7 @@ return function(app)
 			{ btn = S.nextButton, fn = function() app.pages.next() end },
 			{ btn = S.addPageBtn, fn = function() app.pages.add() end },
 			{ btn = S.deletePageBtn, fn = function() app.pages.delete() end },
+			{ btn = S.reloadPagesBtn, fn = function() app.pages.reload() end },
 		}
 		for _, item in ipairs(actions) do
 			if item.btn then
