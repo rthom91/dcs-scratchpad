@@ -1,6 +1,6 @@
 # DCS Scratchpad
 
-Resizable and movable DCS World in-game Scratchpad for quick persistent notes - especially useful in VR.
+Small but powerful native scratchpad solution for quick persistent notes within DCS World. And especially useful in VR.
 
 ## Installation
 
@@ -8,21 +8,16 @@ Copy `Mods` and `Scripts` folders into Saved Games\DCS\ directory. Or delete and
 
 ## Usage
 
-- Toggle the scratchpad with `Ctrl+Shift+X` (default)
-- Use `Esc` to unfocus the text field while keeping the scratchpad open
-- Page controls (← / → / P+ / P-) sit on the sidebar next to the window
-- `?` opens the help legend
+- Toggle the scratchpad with `Ctrl+Shift+X` (default).
+- Use `Esc` to unfocus the text field while keeping the scratchpad open.
+- Expandable and movable window.
+- `?` opens the help legend.
 
 ## Settings
 
-Scratchpad options live in the DCS plugin options tab (Special → Scratchpad):
+Scratchpad options live in the DCS plugin options tab (Special → Scratchpad).
 
-- **Show updates** - check for updates on DCS main menu load
-- **Flash keys while typing** - highlight virtual keys when you type on the physical keyboard
-- **Ignore airframe coordinates** - show all coordinate formats instead of the airframe-specific set
-- **Font size** - textarea font size (10-20 pixels)
-
-Window position and size, plus keyboard/keypad visibility, are saved automatically to `Saved Games\DCS\Config\ScratchpadConfig.lua`.
+Window position and size, plus keyboard/keypad visibility, are saved to `Saved Games\DCS\Config\ScratchpadConfig.lua`.
 
 ## Hotkeys
 
@@ -34,17 +29,18 @@ Bindable commands are found in the 'Scratchpad' category on the native Controls 
 | Clear Page | (none) | Clear the current page |
 | Insert Coordinates | (none) | Insert F10 map coordinates |
 
-**Note:** Only keyboard hotkeys are supported. Joystick and mouse binds are ignored.
+- Only keyboard hotkeys are supported. Joystick and mouse binds are ignored (DCS flaw).
+- PageUp / PageDn on physical keyboard also function as Next/Prev page cycling.
 
-## Scratchpad Content
+## Content
 
 Pages are stored as `.txt` files in `Saved Games\DCS\Scratchpad\pages\`. On first load Scratchpad creates `0001.txt`.
 
-- Switch pages with the sidebar arrows or by adding/deleting pages (P+/P-)
-- Extension pages live under `Scratchpad\ext\` and are inserted into the page cycle
-- Files over 1 MB are ignored
+- Switch pages with the sidebar arrows or by adding/deleting pages (P+/P-).
+- Extension pages live under `Scratchpad\ext\` and are inserted into the page cycle.
+- Files over 1 MB are ignored.
 
-You can edit the text files outside DCS. Reload total pages by restarting DCS or clicking `P+/P-`.
+You can edit the text files outside DCS. Reload pages with `↻` button.
 
 ## Insert Coordinates from F10 map
 
@@ -55,7 +51,7 @@ Available in single player, or on multiplayer servers with **Allow Player Export
 3. Open the F10 map and center the dot on the location
 4. Click **+L/L**
 
-Coordinates are formatted for the currently loaded airframe `(units.lua)`. If airframe is unsupported, all formats are shown. The line is inserted below the cursor.
+Coordinates are formatted for the currently loaded airframe `(units.lua)`. If airframe is unspecified, all formats are shown.
 
 ## Extensions
 
@@ -105,4 +101,4 @@ text:deleteForward()
 
 ## Kudos
 
-- to [DCS-SimpleRadioStandalone](https://github.com/ciribob/DCS-SimpleRadioStandalone) which acted as a good reference of how to set up a simple window in DCS
+- To [DCS-SimpleRadioStandalone](https://github.com/ciribob/DCS-SimpleRadioStandalone) which acted as a good reference of how to set up a simple window in DCS.
