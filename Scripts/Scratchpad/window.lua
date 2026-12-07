@@ -57,7 +57,7 @@ return function(app)
 		place(S.crosshairCheckbox, 20, 1)
 		place(S.insertCoordsBtn, 44)
 		place(S.briefingBtn, 60)
-		place(S.clearPageBtn, 44)
+		place(S.clearPageBtn, 40)
 		place(S.extensionsBtn, 36)
 
 		local right = math.max(width, 420)
