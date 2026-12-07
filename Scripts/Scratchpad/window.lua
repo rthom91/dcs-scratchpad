@@ -1031,7 +1031,7 @@ return function(app)
 		if not pos or not pos.x or not pos.y then
 			pos = { x = 200, y = 200 }
 		end
-		local winW = (S.config and S.config.windowSize and S.config.windowSize.w) or 500
+		local winW = (S.config and S.config.windowSize and S.config.windowSize.w) or 450
 		local winH = (S.config and S.config.windowSize and S.config.windowSize.h) or 200
 		S.window:setBounds(pos.x, pos.y, winW, winH)
 		rememberGeom(pos.x, pos.y, winW, winH)

@@ -4,7 +4,7 @@ local U = require("me_utilities")
 local OptionsData = require("Options.Data")
 
 local DEFAULT_WINDOW_POSITION = { x = 200, y = 200 }
-local DEFAULT_WINDOW_SIZE = { w = 500, h = 200 }
+local DEFAULT_WINDOW_SIZE = { w = 450, h = 200 }
 
 return function(app)
 	local S = app.state
