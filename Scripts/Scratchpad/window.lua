@@ -178,7 +178,7 @@ return function(app)
 			return x, y, self:getSize()
 		end
 		local w, h = S._anchorW, S._anchorH
-		local minH = minWindowHeight()
+		local minH = math.max(minWindowHeight(), MIN_H)
 		if edge:find("n", 1, true) then
 			h = S._anchorBottom - y
 			if h < minH then
@@ -314,7 +314,12 @@ return function(app)
 		end
 
 		self:setSize(newWidth, newHeight)
-		local x, y = applyOppositeEdgeLock(self, newWidth, newHeight)
+		local x, y
+		if S._edgeDrag then
+			x, y = self:getPosition()
+		else
+			x, y = applyOppositeEdgeLock(self, newWidth, newHeight)
+		end
 		rememberGeom(x, y, newWidth, newHeight)
 		if S.extensionsBox and S.extensionsBox:getVisible() and S.extensionsBtn then
 			local toolbar = S.window and S.window.Box
