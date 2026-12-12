@@ -146,7 +146,7 @@ return function(app)
 	end
 
 	local function minWindowHeight()
-		return TITLE_H + MIN_TEXT_H + visiblePanelsHeight()
+		return math.max(MIN_H, TITLE_H + MIN_TEXT_H + visiblePanelsHeight())
 	end
 
 	local function rememberGeom(x, y, w, h)
@@ -178,40 +178,84 @@ return function(app)
 			return x, y, self:getSize()
 		end
 		local w, h = S._anchorW, S._anchorH
-		local minH = math.max(minWindowHeight(), MIN_H)
+		local minH = minWindowHeight()
+		-- Use the window position the native system already moved to.
+		-- Opposite edge stays locked, native clipResizeCursor handles screen bounds.
 		if edge:find("n", 1, true) then
-			h = S._anchorBottom - y
+			local screenWidth, screenHeight = dxgui.GetScreenSize()
+			-- Bottom is locked and must never pass the screen bottom
+			local bottom = math.min(S._anchorBottom, screenHeight)
+			h = bottom - y
 			if h < minH then
 				h = minH
-				y = S._anchorBottom - h
+				y = bottom - h
+				if y < 0 then
+					y = 0
+					h = math.max(minH, bottom - y)
+				end
+			end
+			if y + h > screenHeight then
+				h = screenHeight - y
 			end
 		else
 			y = S._anchorY
 		end
 		if edge:find("w", 1, true) then
-			w = S._anchorRight - x
+			local screenWidth = select(1, dxgui.GetScreenSize())
+			-- Right side is locked and must never pass the right boundary
+			local right = math.min(S._anchorRight, screenWidth)
+			w = right - x
 			if w < MIN_W then
 				w = MIN_W
-				x = S._anchorRight - w
+				x = right - w
+				if x < 0 then
+					x = 0
+					w = math.max(MIN_W, right - x)
+				end
+			end
+			if x + w > screenWidth then
+				w = screenWidth - x
 			end
 		else
 			x = S._anchorX
 		end
 		if edge:find("s", 1, true) then
+			local screenHeight = select(2, dxgui.GetScreenSize())
 			local mouseY = y
 			y = S._anchorY
 			h = mouseY - S._anchorY
 			if h < minH then
 				h = minH
 			end
+			-- Bottom must never pass the bottom boundary
+			if y + h > screenHeight then
+				h = math.max(minH, screenHeight - y)
+			end
 		end
 		if edge:find("e", 1, true) then
+			local screenWidth = select(1, dxgui.GetScreenSize())
 			local mouseX = x
 			x = S._anchorX
 			w = mouseX - S._anchorX
 			if w < MIN_W then
 				w = MIN_W
 			end
+			-- Right side must never pass the right boundary
+			if x + w > screenWidth then
+				w = math.max(MIN_W, screenWidth - x)
+			end
+		end
+		-- Native clipResizeCursor only clips the cursor. setSize can still
+		-- push the window past the boundary, especially after a min-height clamp.
+		-- Shrink size only, do not move the locked opposite edge.
+		local screenWidth, screenHeight = dxgui.GetScreenSize()
+		if x < 0 then x = 0 end
+		if y < 0 then y = 0 end
+		if x + w > screenWidth then
+			w = math.max(MIN_W, screenWidth - x)
+		end
+		if y + h > screenHeight then
+			h = math.max(minH, screenHeight - y)
 		end
 		return x, y, w, h
 	end
@@ -313,10 +357,29 @@ return function(app)
 			end
 		end
 
+		local x, y = self:getPosition()
+		local screenWidth, screenHeight = dxgui.GetScreenSize()
+		if S._edgeDrag and (S._edgeDrag:find("n", 1, true) or S._edgeDrag:find("s", 1, true)) then
+			local maxH = screenHeight - y
+			if newHeight > maxH then
+				newHeight = math.max(minWindowHeight(), maxH)
+			end
+		end
+		if S._edgeDrag and (S._edgeDrag:find("w", 1, true) or S._edgeDrag:find("e", 1, true)) then
+			local maxW = screenWidth - x
+			if newWidth > maxW then
+				newWidth = math.max(MIN_W, maxW)
+			end
+		end
 		self:setSize(newWidth, newHeight)
-		local x, y
 		if S._edgeDrag then
-			x, y = self:getPosition()
+			-- keep the locked opposite edge in sync if we were clamped to minimum
+			if S._edgeDrag:find("n", 1, true) then
+				S._anchorBottom = math.min(S._anchorBottom, y + newHeight)
+			end
+			if S._edgeDrag:find("w", 1, true) then
+				S._anchorRight = math.min(S._anchorRight, x + newWidth)
+			end
 		else
 			x, y = applyOppositeEdgeLock(self, newWidth, newHeight)
 		end
@@ -339,12 +402,24 @@ return function(app)
 		end
 	end
 
+	local function clampToScreen(x, y, w, h)
+		local screenWidth, screenHeight = dxgui.GetScreenSize()
+		if x < 0 then x = 0 end
+		if y < 0 then y = 0 end
+		if x + w > screenWidth then x = screenWidth - w end
+		if y + h > screenHeight then y = screenHeight - h end
+		if x < 0 then x = 0 end
+		if y < 0 then y = 0 end
+		return x, y
+	end
+
 	function handleMove(self)
 		local x, y = self:getPosition()
 		local w, h = self:getSize()
 
 		if S._edgeDrag then
 			x, y, w, h = applyEdgeResize(self, x, y)
+			x, y = clampToScreen(x, y, w, h)
 			if S._inEdgeResize then
 				self:setPosition(x, y)
 				rememberGeom(x, y, w, h)
@@ -355,6 +430,24 @@ return function(app)
 			self:setPosition(x, y)
 			self:setSize(w, h)
 			handleResize(self)
+			-- handleResize may have changed the size; pull back inside the screen
+			local rw, rh = self:getSize()
+			local rx, ry = self:getPosition()
+			local screenWidth, screenHeight = dxgui.GetScreenSize()
+			rx, ry = clampToScreen(rx, ry, rw, rh)
+			local needSize = false
+			if rx + rw > screenWidth then
+				rw = math.max(MIN_W, screenWidth - rx)
+				needSize = true
+			end
+			if ry + rh > screenHeight then
+				rh = math.max(minWindowHeight(), screenHeight - ry)
+				needSize = true
+			end
+			if needSize then
+				self:setSize(rw, rh)
+			end
+			self:setPosition(rx, ry)
 			S._inEdgeResize = false
 			if app.config.setPosition then
 				app.config.setPosition({ x = x, y = y })
@@ -362,25 +455,8 @@ return function(app)
 			return
 		end
 
-		-- Top-left edge resize also fires a move. Size change is owned by handleResize so the opposite edge stays put.
-		if S._winW and S._winH and (math.abs(w - S._winW) > 1 or math.abs(h - S._winH) > 1) then
-			return
-		end
-		local screenWidth, screenHeight = dxgui.GetScreenSize()
-
-		-- prevent moving the Scratchpad out of the viewport
-		if x < 0 then
-			x = 0
-		end
-		if y < 0 then
-			y = 0
-		end
-		if x + w > screenWidth then
-			x = screenWidth - w
-		end
-		if y + h > screenHeight then
-			y = screenHeight - h
-		end
+		-- Always keep a move inside the simulator window.
+		x, y = clampToScreen(x, y, w, h)
 
 		self:setPosition(x, y)
 		rememberGeom(x, y, w, h)
@@ -634,6 +710,10 @@ return function(app)
 		createCrosshairWindow()
 		S.window = spawnDialog("ScratchpadWindow.dlg")
 		S.windowDefaultSkin = S.window:getSkin()
+		-- Native resize-cursor clipping (helps bottom/side edges). Custom edge path still clamps in applyEdgeResize.
+		pcall(function()
+			S.window:setClipResizeCursor(true)
+		end)
 		S.textarea = S.window.ScratchpadEditBox
 		local box = S.window.Box
 		S.crosshairCheckbox = box.ScratchpadCrosshairCheckBox

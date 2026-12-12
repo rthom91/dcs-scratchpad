@@ -1,5 +1,6 @@
 local DialogLoader = require("DialogLoader")
 local Skin = require("Skin")
+local dxgui = require("dxgui")
 local lfs = require("lfs")
 
 return function(app)
@@ -84,7 +85,19 @@ return function(app)
 		local winX, winY = S.window:getPosition()
 		local winW = S.window:getSize()
 		local h = math.max(textH or 0, 70)
-		panel:setBounds(winX + winW, winY + 20, SIDEBAR_W, h)
+		local screenWidth, screenHeight = dxgui.GetScreenSize()
+		local sx = winX + winW
+		local sy = winY + 20
+		-- Keep the sidebar inside the simulator window
+		if sx + SIDEBAR_W > screenWidth then
+			sx = screenWidth - SIDEBAR_W
+		end
+		if sx < 0 then sx = 0 end
+		if sy < 0 then sy = 0 end
+		if sy + h > screenHeight then
+			h = math.max(70, screenHeight - sy)
+		end
+		panel:setBounds(sx, sy, SIDEBAR_W, h)
 		panel:setVisible(not S.isHidden)
 
 		local btnH = 28
@@ -112,7 +125,14 @@ return function(app)
 		end
 		local sx, sy = S.sidebar:getPosition()
 		local bx, by = S.helpBtn:getPosition()
-		S.helpBox:setPosition((sx or 0) + (bx or 0) + SIDEBAR_W + 4, (sy or 0) + (by or 0))
+		local hx = (sx or 0) + (bx or 0) + SIDEBAR_W + 4
+		local hy = (sy or 0) + (by or 0)
+		local screenWidth = select(1, dxgui.GetScreenSize())
+		local hw = S.helpBox:getSize()
+		if hx + (hw or 0) > screenWidth then
+			hx = math.max(0, screenWidth - (hw or 0))
+		end
+		S.helpBox:setPosition(hx, hy)
 	end
 
 	local function createHelp()
